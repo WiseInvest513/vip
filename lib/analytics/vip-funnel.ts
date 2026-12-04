@@ -15,6 +15,9 @@ export function trackVipFunnel(event: VipFunnelEvent, source?: string) {
   if (route !== "/join" && route !== "/vip") return;
   const placement = source && /^[a-z0-9_-]{1,48}$/.test(source) ? source : "landing";
   try {
+    // Child effects may run before <Analytics /> mounts. Use the SDK queue
+    // so the first landing event survives script initialization.
+    window.va ??= (...params) => { (window.vaq ??= []).push(params); };
     track(`vip_${event}`, { route, source: placement });
   } catch {
     // Analytics must never interrupt reading, login navigation or contact copying.
