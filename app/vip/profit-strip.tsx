@@ -2,31 +2,24 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Pause, Play } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, ArrowRight, Expand, Pause, Play } from "lucide-react";
 import { profitScreenshots } from "./profit-screenshots";
 import styles from "./profit-strip.module.css";
 
 const disclaimer = "仅展示部分历史收益截图，含持仓浮盈，不代表完整交易记录或整体收益。杠杆会放大盈亏，历史表现不代表未来收益，不构成投资建议。";
-const wrap = (index: number) => (index + profitScreenshots.length) % profitScreenshots.length;
 
 export function ProfitStrip() {
   const viewport = useRef<HTMLDivElement>(null);
   const group = useRef<HTMLDivElement>(null);
   const groupWidth = useRef(0);
   const position = useRef(0);
-  const trigger = useRef<HTMLButtonElement | null>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(0);
-  const playing = !paused && !hovered && !focused && !open && !reducedMotion && inView && pageVisible;
-  const item = profitScreenshots[selected];
+  const playing = !paused && !hovered && !focused && !reducedMotion && inView && pageVisible;
 
   useEffect(() => {
     const element = viewport.current;
@@ -94,10 +87,9 @@ export function ProfitStrip() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
       <div className={styles.root}>
         <div className={styles.toolbar}>
-          <span>{profitScreenshots.length} 张记录<span className={styles.hint}> · 点击放大查看</span></span>
+          <span>{profitScreenshots.length} 张记录<span className={styles.hint}> · 点击查看原图</span></span>
           <div className={styles.controls}>
             <button type="button" onClick={() => browse(-1)} aria-label="向左浏览盈利截图"><ArrowLeft size={15} /></button>
             <button type="button" className={styles.playButton} onClick={() => setPaused(value => !value)} disabled={reducedMotion} aria-label={reducedMotion ? "系统已减少动态效果" : paused ? "播放盈利截图" : "暂停盈利截图"}>
@@ -115,7 +107,7 @@ export function ProfitStrip() {
           aria-describedby="profit-strip-note"
           tabIndex={0}
           data-playing={playing}
-          data-pause-reason={reducedMotion ? "reduced-motion" : paused ? "manual" : open ? "dialog" : focused ? "focus" : hovered ? "hover" : !pageVisible ? "hidden-tab" : !inView ? "offscreen" : undefined}
+          data-pause-reason={reducedMotion ? "reduced-motion" : paused ? "manual" : focused ? "focus" : hovered ? "hover" : !pageVisible ? "hidden-tab" : !inView ? "offscreen" : undefined}
           onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
           onPointerLeave={() => setHovered(false)}
           onPointerDown={() => setPaused(true)}
@@ -132,15 +124,14 @@ export function ProfitStrip() {
           <div className={styles.track}>
             {[0, 1, 2].map(copy => (
               <div ref={copy === 0 ? group : undefined} key={copy} className={styles.group} aria-hidden={copy !== 1 ? true : undefined}>
-                {profitScreenshots.map((screenshot, index) => (
-                  <button
-                    type="button" key={screenshot.id} className={styles.card} tabIndex={copy === 1 ? 0 : -1}
-                    aria-label={`放大查看${screenshot.label}`}
-                    onClick={event => { trigger.current = event.currentTarget; setSelected(index); setOpen(true); }}
+                {profitScreenshots.map((screenshot) => (
+                  <a
+                    href={screenshot.src} key={screenshot.id} className={styles.card} tabIndex={copy === 1 ? 0 : -1}
+                    aria-label={`查看${screenshot.label}原图（当前页）`}
                   >
                     <Image src={screenshot.src} alt={screenshot.label} width={screenshot.width} height={screenshot.height} sizes="(max-width: 640px) 216px, 252px" className={styles.image} draggable={false} />
                     <span className={styles.expand}><Expand size={13} aria-hidden="true" /><span>查看原图</span></span>
-                  </button>
+                  </a>
                 ))}
               </div>
             ))}
@@ -148,47 +139,5 @@ export function ProfitStrip() {
         </div>
         <p className={styles.note} id="profit-strip-note">{disclaimer}</p>
       </div>
-
-      <DialogContent
-        className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-3xl gap-3 overflow-y-auto rounded-2xl bg-white p-4 text-slate-950 motion-reduce:animate-none sm:p-5 dark:bg-slate-900 dark:text-white"
-        onCloseAutoFocus={event => {
-          event.preventDefault();
-          const accessibleTrigger = trigger.current?.isConnected && !trigger.current.closest('[aria-hidden="true"]');
-          (accessibleTrigger ? trigger.current : viewport.current)?.focus({ preventScroll: true });
-          touch.current = null;
-        }}
-        onKeyDown={event => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            setSelected(value => wrap(value + (event.key === "ArrowLeft" ? -1 : 1)));
-          }
-        }}
-      >
-        <DialogTitle className="pr-8 text-base leading-6">{item.label}</DialogTitle>
-        <DialogDescription className="text-xs leading-5">{disclaimer}</DialogDescription>
-        <div className={styles.enlargedFrame}
-          onTouchStart={event => { const point = event.touches[0]; touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null; }}
-          onTouchCancel={() => { touch.current = null; }}
-          onTouchEnd={event => {
-            const start = touch.current;
-            const end = event.changedTouches[0];
-            touch.current = null;
-            if (!start || !end || event.touches.length > 0) return;
-            const dx = end.clientX - start.x, dy = end.clientY - start.y;
-            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setSelected(value => wrap(value + (dx < 0 ? 1 : -1)));
-          }}
-        >
-          <Image key={item.id} src={item.src} alt={`${item.label}完整原图`} width={item.width} height={item.height} className={styles.enlargedImage} unoptimized loading="eager" draggable={false} />
-        </div>
-        <div className={styles.dialogFooter}>
-          <div className={styles.controls}>
-            <button type="button" onClick={() => setSelected(value => wrap(value - 1))} aria-label="上一张盈利原图"><ArrowLeft size={17} /></button>
-            <span aria-live="polite" aria-atomic="true">{String(selected + 1).padStart(2, "0")} / {profitScreenshots.length}</span>
-            <button type="button" onClick={() => setSelected(value => wrap(value + 1))} aria-label="下一张盈利原图"><ArrowRight size={17} /></button>
-          </div>
-          <a href={item.src} target="_blank" rel="noopener noreferrer" className={styles.original}>打开原图<ArrowUpRight size={14} /></a>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }

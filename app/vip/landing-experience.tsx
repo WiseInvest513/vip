@@ -5,11 +5,11 @@ import { AmbientSurface } from "./ambient-surface";
 import styles from "./vip.module.css";
 
 const defaultSections = [
-  ["vip-community", "社群交流"],
-  ["vip-history", "历史战绩"],
+  ["vip-community", "如何使用"],
+  ["vip-history", "真实讨论"],
   ["vip-tools", "研究工具"],
-  ["vip-services", "服务体系"],
-  ["vip-point", "点位观察"],
+  ["vip-services", "会员权益"],
+  ["vip-point", "观点回看"],
   ["how-it-works", "加入方式"],
 ] as const;
 

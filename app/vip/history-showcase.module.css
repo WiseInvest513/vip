@@ -16,7 +16,8 @@
   margin-bottom: 18px;
 }
 
-.header h2 {
+.header h2,
+.archiveHeading {
   margin: 0;
   font-size: 28px;
   line-height: 1.35;
@@ -58,7 +59,8 @@
   letter-spacing: .06em;
 }
 
-.details h3 {
+.details h3,
+.details h4 {
   margin: 14px 0 18px;
   font-size: clamp(24px, 2.3vw, 30px);
   font-weight: 600;
@@ -104,6 +106,43 @@
   line-height: 1.9;
 }
 
+.featured .caseQuote {
+  display: block;
+  margin-top: 20px;
+}
+
+.caseQuote .quoteLabel {
+  margin-top: 0;
+  text-align: left;
+}
+
+.quoteText {
+  margin: 14px 0 18px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.caseOptions {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  align-content: center;
+}
+
+.featured .confirmedCase {
+  display: block;
+  margin-top: 0;
+}
+
+.section .archive {
+  margin-top: 24px;
+}
+
+.archiveBody {
+  padding-top: 20px;
+}
+
 .disclaimer {
   display: grid;
   gap: 3px;
@@ -130,7 +169,8 @@
     border-radius: 23px;
   }
 
-  .header h2 {
+  .header h2,
+  .archiveHeading {
     font-size: 24px;
   }
 
@@ -140,7 +180,8 @@
     padding: 23px 20px;
   }
 
-  .details h3 {
+  .details h3,
+  .details h4 {
     font-size: 24px;
   }
 }

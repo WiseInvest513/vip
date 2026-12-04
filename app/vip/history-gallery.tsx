@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type TouchEvent } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Expand } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, ArrowRight, Expand } from "lucide-react";
 import { historyScreenshots } from "./history-screenshots";
 import styles from "./history-gallery.module.css";
 
@@ -11,8 +10,6 @@ const total = historyScreenshots.length;
 
 export function HistoryGallery() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const touchRef = useRef<{ x: number; y: number; vertical: boolean } | null>(null);
   const suppressClickUntilRef = useRef(0);
   const selected = historyScreenshots[activeIndex];
@@ -61,7 +58,6 @@ export function HistoryGallery() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
       <figure
         className={styles.gallery}
         aria-label="历史战绩聊天记录"
@@ -83,12 +79,10 @@ export function HistoryGallery() {
             }
           }}
         >
-          <button
-            ref={triggerRef}
-            type="button"
+          <a
+            href={selected.src}
             className={styles.imageButton}
-            aria-label={`放大查看历史记录：${selected.title}，第 ${activeIndex + 1} 张，共 ${total} 张`}
-            onClick={() => setOpen(true)}
+            aria-label={`查看历史记录原图：${selected.title}，第 ${activeIndex + 1} 张，共 ${total} 张（当前页）`}
           >
             <Image
               key={selected.src}
@@ -100,8 +94,8 @@ export function HistoryGallery() {
               className={styles.previewImage}
               draggable={false}
             />
-            <span className={styles.expandHint}><Expand size={13} aria-hidden="true" />点击放大</span>
-          </button>
+            <span className={styles.expandHint}><Expand size={13} aria-hidden="true" />查看原图</span>
+          </a>
         </div>
 
         <div className={styles.controls}>
@@ -111,45 +105,5 @@ export function HistoryGallery() {
         </div>
         <figcaption className={styles.caption}>左右滑动 · 点击查看完整记录</figcaption>
       </figure>
-
-      <DialogContent
-        className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-2xl gap-3 overflow-y-auto rounded-2xl bg-white p-4 text-slate-950 motion-reduce:animate-none motion-reduce:transition-none sm:p-5 dark:bg-slate-900 dark:text-white"
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          triggerRef.current?.focus({ preventScroll: true });
-          touchRef.current = null;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            move(event.key === "ArrowLeft" ? -1 : 1);
-          }
-        }}
-      >
-        <DialogTitle className="pr-8 text-base leading-6">{selected.title} · 历史记录</DialogTitle>
-        <DialogDescription className="pr-4 text-xs leading-5">部分历史群聊与反馈，不代表完整交易结果或未来收益，不构成投资建议。</DialogDescription>
-        <div className={styles.dialogToolbar}>
-          <div className={styles.controls}>
-            <button type="button" className={styles.arrow} onClick={() => move(-1)} aria-label="历史记录放大图上一张"><ArrowLeft size={17} aria-hidden="true" /></button>
-            <span className={styles.counter} aria-live="polite" aria-atomic="true">{counter}</span>
-            <button type="button" className={styles.arrow} onClick={() => move(1)} aria-label="历史记录放大图下一张"><ArrowRight size={17} aria-hidden="true" /></button>
-          </div>
-          <a href={selected.src} target="_blank" rel="noopener noreferrer" className={styles.originalLink}>打开原图<ArrowUpRight size={14} aria-hidden="true" /></a>
-        </div>
-        <div className={styles.enlargedFrame} {...swipeHandlers}>
-          <Image
-            key={selected.src}
-            src={selected.src}
-            alt={`${selected.title}完整原图`}
-            width={selected.width}
-            height={selected.height}
-            unoptimized
-            loading="eager"
-            className={styles.enlargedImage}
-            draggable={false}
-          />
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }

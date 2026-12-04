@@ -512,3 +512,21 @@
   .content > section:first-of-type { padding-top: 30px; }
   .shell section[id] { scroll-margin-top: 112px; }
 }
+
+/* Content-only landing updates: keep the existing /join visual rules above. */
+.memberPaths .topicArtwork { margin-bottom: 16px; }
+.memberPaths .topicLead { margin-top: 0; margin-bottom: 10px; }
+.memberPaths h3 { min-height: 58px; }
+.memberPaths .topicTags { min-height: 0; }
+.memberPaths .pathDescription { min-height: 96px; }
+.pathAction { margin-top: 20px; }
+.membershipPlans .planRows { margin-top: 16px; }
+.membershipPlans .planRows li { gap: 10px; }
+.membershipPlans .planRows li > span:last-child { text-align: right; }
+.membershipPlans .planNote { min-height: 48px; }
+.planAction { margin-top: 22px; }
+.joinAlternative { margin-top: 16px; }
+
+@media (max-width: 767px) {
+  .memberPaths h3, .memberPaths .pathDescription, .membershipPlans .planNote { min-height: 0; }
+}

@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Expand } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, ArrowRight, Expand } from "lucide-react";
 import styles from "./community-gallery.module.css";
 
 // Only the three visible cards are mounted. The original screenshots stay in public assets.
@@ -22,14 +21,9 @@ const imageSrc = (name: string) => `/images/vip/community-${name}.png`;
 
 export function CommunityGallery() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [enlargedIndex, setEnlargedIndex] = useState(0);
-  const [open, setOpen] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const previewTouchRef = useRef<{ x: number; y: number; vertical: boolean } | null>(null);
   const suppressPreviewClickUntilRef = useRef(0);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const selectedImage = communityImages[enlargedIndex];
 
   function movePreview(direction: number) {
     // Cards leave the DOM as the preview moves; keep keyboard focus on the carousel.
@@ -39,12 +33,7 @@ export function CommunityGallery() {
     setActiveIndex((current) => wrapIndex(current + direction));
   }
 
-  function moveEnlarged(direction: number) {
-    setEnlargedIndex((current) => wrapIndex(current + direction));
-  }
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
       <figure
         className={styles.gallery}
         aria-label="Wise VIP 群聊内容预览"
@@ -60,7 +49,7 @@ export function CommunityGallery() {
           className={styles.stage}
           role="group"
           aria-roledescription="轮播"
-          aria-label="群聊截图轮播，可左右滑动或使用方向键切换，点击图片放大"
+          aria-label="群聊截图轮播，可左右滑动或使用方向键切换，点击图片查看原图"
           tabIndex={0}
           onTouchStart={(event) => {
             const touch = event.touches[0];
@@ -106,17 +95,12 @@ export function CommunityGallery() {
             const index = wrapIndex(activeIndex + position);
             const item = communityImages[index];
             return (
-              <button
+              <a
                 key={item.name}
-                type="button"
+                href={imageSrc(item.name)}
                 className={styles.card}
                 data-position={position}
-                aria-label={`放大查看${item.title}群聊截图`}
-                onClick={(event) => {
-                  triggerRef.current = event.currentTarget;
-                  setEnlargedIndex(index);
-                  setOpen(true);
-                }}
+                aria-label={`查看${item.title}群聊截图原图（当前页）`}
               >
                 <Image
                   src={imageSrc(item.name)}
@@ -127,8 +111,8 @@ export function CommunityGallery() {
                   className={styles.cardImage}
                   draggable={false}
                 />
-                <span className={styles.expandHint}><Expand size={13} aria-hidden="true" />点击放大</span>
-              </button>
+                <span className={styles.expandHint}><Expand size={13} aria-hidden="true" />查看原图</span>
+              </a>
             );
           })}
         </div>
@@ -157,68 +141,7 @@ export function CommunityGallery() {
             ><span /></button>
           ))}
         </div>
-        <figcaption className={styles.caption}>左右滑动 · 点击放大<br />{caption}</figcaption>
+        <figcaption className={styles.caption}>左右滑动 · 点击查看原图<br />{caption}</figcaption>
       </figure>
-
-      <DialogContent
-        className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-2xl gap-3 overflow-y-auto rounded-2xl bg-white p-4 text-slate-950 motion-reduce:animate-none motion-reduce:transition-none sm:p-5 dark:bg-slate-900 dark:text-white"
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          const focusTarget = triggerRef.current?.isConnected ? triggerRef.current : stageRef.current;
-          focusTarget?.focus({ preventScroll: true });
-          touchStartRef.current = null;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            moveEnlarged(event.key === "ArrowLeft" ? -1 : 1);
-          }
-        }}
-      >
-        <DialogTitle className="pr-8 text-base leading-6">{selectedImage.title} · 群聊片段</DialogTitle>
-        <DialogDescription className="pr-4 text-xs leading-5">{caption}</DialogDescription>
-        <div
-          className={styles.enlargedFrame}
-          onTouchStart={(event) => {
-            const touch = event.touches[0];
-            touchStartRef.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-          }}
-          onTouchEnd={(event) => {
-            const start = touchStartRef.current;
-            const end = event.changedTouches[0];
-            touchStartRef.current = null;
-            if (!start || !end || event.touches.length > 0) return;
-            const deltaX = end.clientX - start.x;
-            const deltaY = end.clientY - start.y;
-            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
-              moveEnlarged(deltaX < 0 ? 1 : -1);
-            }
-          }}
-          onTouchCancel={() => { touchStartRef.current = null; }}
-        >
-          <Image
-            key={selectedImage.name}
-            src={imageSrc(selectedImage.name)}
-            alt={`${selectedImage.title}的历史群聊片段完整原图`}
-            width={selectedImage.width}
-            height={selectedImage.height}
-            unoptimized
-            loading="eager"
-            className={styles.enlargedImage}
-            draggable={false}
-          />
-        </div>
-        <div className={styles.dialogFooter}>
-          <div className={styles.controls}>
-            <button type="button" className={styles.arrow} onClick={() => moveEnlarged(-1)} aria-label="放大图上一张"><ArrowLeft size={17} aria-hidden="true" /></button>
-            <span className={styles.counter} aria-live="polite" aria-atomic="true">{String(enlargedIndex + 1).padStart(2, "0")} / 06</span>
-            <button type="button" className={styles.arrow} onClick={() => moveEnlarged(1)} aria-label="放大图下一张"><ArrowRight size={17} aria-hidden="true" /></button>
-          </div>
-          <a href={imageSrc(selectedImage.name)} target="_blank" rel="noopener noreferrer" className={styles.originalLink}>
-            打开原图<ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
